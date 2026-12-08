@@ -1,11 +1,10 @@
 #!/bin/bash
-set -u
+set -ux
 # Run REPLACE LAND STATES for ICs
-export dtg=${1:-2022030100}
-export IC_SRC=${2:-CPC_land}
+export dtg=${1:-2026120100}
+export IC_SRC=${2:-GFS}
 export TOPDIR=${PWD}
 export SCRIPT_DIR=${TOPDIR}/SCRIPTS
-source ${TOPDIR}/MACHINE/config.sh
 source ${TOPDIR}/SCRIPTS/defaults.sh
 
 if [[ ${IC_SRC} == "GFS" ]]; then
@@ -15,6 +14,7 @@ else
 fi
 
 for mem in ${members}; do
+    export NNENS=${mem}
     JOB_NAME=LAND.MEM${mem}.${dtg}
     WALLTIME="00:30:00"
     BACKGROUND_JOB=F
@@ -27,5 +27,6 @@ for mem in ${members}; do
         qsub submit_LAND_REPLACE.sh
         rm submit_LAND_REPLACE.sh
     fi
+    unset NNENS
     [[ ${?} > 0 ]] && echo "FATAL with SUBMIT_LAND_REPLACE" && exit 1
 done
