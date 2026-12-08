@@ -1,6 +1,7 @@
 #!/bin/sh
-set -eu
+set -ux
 dtg=${1:-$dtg}
+export IC_SRC=${2:-GFS}
 source ${SCRIPT_DIR}/defaults.sh
 export rdate_ice=${dtg_minus6:0:8} 
 export hr_ice=${dtg_minus6:8:2} 
@@ -12,11 +13,11 @@ ithkn=0 # insert ice thickness
 hsnow=1 # insert snow on top of sea ice
 snitd=1 # insert tracer for updated 
 sst=0   # insert SSTs
-fyaml=${SCRIPT_DIR}/replace_ICE.yaml
+fyaml=${SCRIPT_DIR}/replace_ICE_mem${NNENS}.yaml
 
 if [[ ${IC_SRC} == GFS ]]; then
-  cice_pth_in="${dir_inc_ice}"
-  cice_pth_out="${dir_inc_ice}/tmp"
+  cice_pth_in="${IC_DIR}/sfs.${dtg:0:8}/00/mem${NNENS}/analysis/ice"
+  cice_pth_out="${cice_pth_in}/tmp"
   cice_flrst_in="${DTG_TEXT_MINUS3}.analysis.cice_model.res.nc"
 else
   cice_pth_in="${dir_restart_ice}"
@@ -121,7 +122,8 @@ target_paths:
 EOF
 
 cd ${DRUN}
-python prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
+PYTHON=$(which python)
+${PYTHON} prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
       --hsnow "${hsnow}" --snitd "${snitd}" --sst "${sst}" --fyaml "${fyaml}"
 
 [[ $? > 0 ]] && echo "FATAL in run_cice6_insertion.sh" && exit 1
@@ -129,10 +131,9 @@ python prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
 echo "ALL DONE"
 
 # Replace the original ICs with the newly generated ICs
-mv ${dir_restart_ice}/tmp/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
-rm -rf ${dir_restart_ice}/tmp
-
-
+mv ${cice_pth_out}/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
+rm -rf ${cice_pth_out}
 
 echo 'SUCCESSFUL: replace_ICE.sh'
+rm -f ${fyaml}
 exit 0
