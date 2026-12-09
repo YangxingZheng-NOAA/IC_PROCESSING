@@ -5,7 +5,6 @@ export dtg=${1:-2024060100}
 export IC_SRC=${2:-GFS}
 export TOPDIR=${PWD}
 export SCRIPT_DIR=${TOPDIR}/SCRIPTS
-source ${TOPDIR}/MACHINE/config.sh
 source ${TOPDIR}/SCRIPTS/defaults.sh
 
 if [[ ${IC_SRC} == "GFS" ]]; then
