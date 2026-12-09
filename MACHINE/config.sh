@@ -37,7 +37,7 @@ elif [[ ${machine} == u* ]]; then
     export WORK_DIR=/scratch4/NCEPDEV/stmp/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfs"
+    export dir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfsbeta3.0_land.gfs_extend"
     SUBMIT_SUFFIX="--mem=0 --qos=batch"
     SUBMIT_HPSS_SUFFIX="--mem=100G --partition=u1-service"
 elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine} == *dx* ]]; then
