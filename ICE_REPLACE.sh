@@ -21,9 +21,9 @@ for mem in ${members}; do
     source ${TOPDIR}/MACHINE/config.sh
     echo "${JOB_NAME}"
     if [[ ${BATCH_SYSTEM} == "sbatch" ]]; then
-        ${SUBMIT} ${SCRIPT_DIR}/replace_ICE.sh ${dtg}
+        ${SUBMIT} ${SCRIPT_DIR}/replace_ICE.sh ${dtg} ${IC_SRC}
     elif [[ ${BATCH_SYSTEM} == "qsub" ]]; then
-        echo -e "${SUBMIT}\n${SCRIPT_DIR}/replace_ICE.sh ${dtg}" > submit_ICE_REPLACE.sh
+        echo -e "${SUBMIT}\n${SCRIPT_DIR}/replace_ICE.sh ${dtg}" ${IC_SRC} > submit_ICE_REPLACE.sh
         qsub submit_ICE_REPLACE.sh
         rm submit_ICE_REPLACE.sh
     fi

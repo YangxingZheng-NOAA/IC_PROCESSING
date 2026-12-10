@@ -9,7 +9,7 @@ export hr_ice=${dtg_minus6:8:2}
 DRUN=${SCRIPT_DIR}/CICE_IC_INSERTION
 HEXE=prepare_cice6_restart_driver.py
 iconc=0 # insert ice concentration
-ithkn=0 # insert ice thickness
+ithkn=1 # insert ice thickness
 hsnow=1 # insert snow on top of sea ice
 snitd=1 # insert tracer for updated 
 sst=0   # insert SSTs
@@ -19,6 +19,10 @@ if [[ ${IC_SRC} == GFS ]]; then
   cice_pth_in="${IC_DIR}/sfs.${dtg:0:8}/00/mem${NNENS}/analysis/ice"
   cice_pth_out="${cice_pth_in}/tmp"
   cice_flrst_in="${DTG_TEXT_MINUS3}.analysis.cice_model.res.nc"
+elif [[ ${IC_SRC} == GFS_3DVAR ]]; then
+  cice_pth_in="${IC_DIR}/sfs.${dtg:0:8}/00/mem${NNENS}/analysis/ice"
+  cice_pth_out="${cice_pth_in}/tmp"
+  cice_flrst_in="${DTG_TEXT}.analysis.cice_model.res.nc"
 else
   cice_pth_in="${dir_restart_ice}"
   cice_pth_out="${dir_restart_ice}/tmp"
@@ -130,9 +134,27 @@ ${PYTHON} prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" 
 
 echo "ALL DONE"
 
+# Intermediate output file name
+flrst_out_tmp=""
+if [[ ${ithkn} -eq 1 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.00.iconc_ithkn.hsnow.snphys.nc"
+elif [[ ${ithkn} -eq 0 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.00.hsnow.snphys.nc"
+else
+    echo "Error: Unsupported flag combination (ithkn=${ithkn}, hsnow=${hsnow}, snitd=${snitd})" >&2
+    exit 1
+fi
+
 # Replace the original ICs with the newly generated ICs
-mv ${cice_pth_out}/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
-rm -rf ${cice_pth_out}
+if ! mv "${cice_pth_out}/${flrst_out_tmp}" "${cice_pth_in}/${cice_flrst_in}"; then
+    echo "Error: Failed to move ${cice_pth_out}/${flrst_out_tmp} to ${cice_pth_in}/${cice_flrst_in}" >&2
+    exit 1
+fi
+
+# Safely remove temporary output directory
+if [[ -n "${cice_pth_out}" && -d "${cice_pth_out}" ]]; then
+    rm -rf "${cice_pth_out}"
+fi
 
 echo 'SUCCESSFUL: replace_ICE.sh'
 rm -f ${fyaml}
