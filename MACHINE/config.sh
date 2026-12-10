@@ -2,7 +2,7 @@
 ####################################
 # Local Directoriesi and 'global' variables
 #export HPC_ACCOUNT=${HPC_ACCOUNT:-"marine-cpu"}
-export HPC_ACCOUNT="${COMPUTE_ACCOUNT:-${HPC_ACCOUNT:-"marine-cpu"}}"
+#export HPC_ACCOUNT="${COMPUTE_ACCOUNT:-${HPC_ACCOUNT:-"marine-cpu"}}"
 export TOPDIR=${SCRIPT_DIR}/../
 machine=$(uname -n)
 JOB_NAME=${JOB_NAME:-hpss}
@@ -17,6 +17,7 @@ export APRUN="srun"
 # scrath dir based in machine
 machine=$(uname -n)
 export chgres_compiler=intel
+
 if [[ ${machine} == hercules* ]]; then
     machine=hercules
     export WORK_DIR=/work/noaa/marine/${USER}
@@ -25,6 +26,7 @@ if [[ ${machine} == hercules* ]]; then
     export dir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfs"
 elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
     machine=gaea
+    export HPC_ACCOUNT=${HPC_ACCOUNT:-"drsa-precip3"}
     export WORK_DIR=/gpfs/f6/sfs-emc/scratch/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/gpfs/f6/sfs-emc/world-shared/Yangxing.Zheng/CICE6_ICinsertion_DATA"
@@ -33,6 +35,7 @@ elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
     SUBMIT_HPSS_SUFFIX="--mem=100G --qos=hpss --clusters=es --partition=dtn_f5_f6 --constraint=f6"
 elif [[ ${machine} == u* ]]; then
     machine=ursa
+    export HPC_ACCOUNT=${HPC_ACCOUNT:-"marine-cpu"}
     export chgres_compiler=intelllvm
     export WORK_DIR=/scratch4/NCEPDEV/stmp/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
@@ -43,9 +46,11 @@ elif [[ ${machine} == u* ]]; then
 elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine} == *dx* ]]; then
     BATCH_SYSTEM="qsub"
     machine=wcoss2
+    export HPC_ACCOUNT=${HPC_ACCOUNT:-"SFS-DEV"}
     CODE_DIR=/lfs/h2/emc/couple/noscrub/${USER}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/lfs/h2/emc/couple/noscrub/neil.barton/ICs/C192.mx025_sfsbeta3.0_land.gfs_extend"
+    #export dir_land_states="/lfs/h2/emc/couple/noscrub/neil.barton/ICs/C192.mx025_sfsbeta3.0_land.gfs_extend"
+    export dir_land_states="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfsbeta3.0_land.gfs_extend"
     export WORK_DIR=/lfs/h2/emc/stmp/${USER}
     export APRUN="mpiexec"
 else
